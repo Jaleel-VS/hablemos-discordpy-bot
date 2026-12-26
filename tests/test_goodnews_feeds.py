@@ -9,13 +9,15 @@ from html import escape
 
 import pytest
 
-from cogs.goodnews_cog.feeds import FEEDS, Feed, parse_feed
+from cogs.goodnews_cog.feeds import FEEDS, LANGUAGES, Feed, parse_feed
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
-_EN = FEEDS["en"]
+# Fixed sample feeds, independent of the live FEEDS list.
+_EN = Feed(url="https://www.positive.news/feed/", language="en", source_name="Positive News")
+_ES = Feed(url="https://noticiaspositivas.es/feed/", language="es", source_name="Noticias Positivas")
 _NOW = datetime(2026, 10, 13, 12, 0, 0, tzinfo=UTC)
 _PUB = "Tue, 13 Oct 2026 09:00:00 +0000"
 
@@ -201,7 +203,7 @@ def test_wordpress_footer_stripped_english() -> None:
 
 
 def test_wordpress_footer_stripped_spanish() -> None:
-    es = FEEDS["es"]
+    es = _ES
     desc = (
         "<p>Contenido real aquí.</p>"
         '<p>La entrada <a href="https://noticiaspositivas.es/historia/">Título</a> '
@@ -285,3 +287,16 @@ def test_invalid_item_among_valid_does_not_abort() -> None:
     articles = _parse(_rss(bad + good))
     assert len(articles) == 1
     assert articles[0].title == "Fine story"
+
+
+# ---------------------------------------------------------------------------
+# Feed list
+# ---------------------------------------------------------------------------
+
+def test_feed_list_is_well_formed() -> None:
+    urls = [feed.url for feed in FEEDS]
+    names = [feed.source_name for feed in FEEDS]
+    assert len(urls) == len(set(urls)), "duplicate feed URL"
+    assert len(names) == len(set(names)), "duplicate source name"
+    assert {"en", "es"} == LANGUAGES
+    assert all(feed.url.startswith("https://") and feed.host for feed in FEEDS)

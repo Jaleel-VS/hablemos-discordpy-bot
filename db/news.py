@@ -54,9 +54,11 @@ class NewsMixin(DatabaseMixin):
         )
 
     async def next_good_news(self, channel_id: int, language: str) -> NewsArticle:
-        """Reserve the newest unseen recent article in *language* for *channel_id*.
+        """Reserve a random source's newest unseen recent article for *channel_id*.
 
-        Serializes concurrent draws via a per-channel row lock.  Only articles
+        Takes the newest unseen article from each source in *language*, then
+        picks one of those at random, so every source gets an equal share
+        regardless of how much it publishes.  Serializes concurrent draws via a per-channel row lock.  Only articles
         published within NEWS_MAX_AGE and not in the future qualify.  Raises
         ``LookupError`` when no qualifying unseen articles remain — no cycle
         reset, no repeat.
@@ -73,16 +75,20 @@ class NewsMixin(DatabaseMixin):
             )
             row = await conn.fetchrow(
                 """
-                SELECT a.*
-                FROM good_news_articles a
-                WHERE a.language = $2
-                  AND a.published_at <= NOW()
-                  AND a.published_at >= NOW() - $3::interval
-                  AND NOT EXISTS (
-                      SELECT 1 FROM good_news_seen s
-                      WHERE s.channel_id = $1 AND s.url = a.url
-                  )
-                ORDER BY a.published_at DESC
+                SELECT newest.*
+                FROM (
+                    SELECT DISTINCT ON (a.source_name) a.*
+                    FROM good_news_articles a
+                    WHERE a.language = $2
+                      AND a.published_at <= NOW()
+                      AND a.published_at >= NOW() - $3::interval
+                      AND NOT EXISTS (
+                          SELECT 1 FROM good_news_seen s
+                          WHERE s.channel_id = $1 AND s.url = a.url
+                      )
+                    ORDER BY a.source_name, a.published_at DESC
+                ) newest
+                ORDER BY random()
                 LIMIT 1
                 """,
                 channel_id, language, NEWS_MAX_AGE,

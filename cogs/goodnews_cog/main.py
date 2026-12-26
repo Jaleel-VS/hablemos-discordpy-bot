@@ -1,4 +1,4 @@
-"""Recent good news from native English and Spanish publisher RSS feeds."""
+"""Recent good news from several native English and Spanish publisher RSS feeds."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from discord import ui
 from discord.ext import commands, tasks
 
 from base_cog import BaseCog
-from cogs.goodnews_cog.feeds import FEEDS, fetch_feed
+from cogs.goodnews_cog.feeds import FEEDS, LANGUAGES, fetch_feed
 
 if TYPE_CHECKING:
     from db.news import NewsArticle
@@ -68,7 +68,7 @@ class GoodNews(BaseCog):
     @tasks.loop(minutes=30)
     async def refresh_news(self) -> None:
         """Refresh each source independently, preserving cached stories on errors."""
-        for feed in FEEDS.values():
+        for feed in FEEDS:
             try:
                 articles = await fetch_feed(self.session, feed)
                 await self.bot.db.store_good_news(articles)
@@ -90,7 +90,7 @@ class GoodNews(BaseCog):
         """Read a recent, unseen story: $goodnews en or $goodnews es (default: en)."""
         language = language.casefold()
         try:
-            if language not in FEEDS:
+            if language not in LANGUAGES:
                 self.goodnews.reset_cooldown(ctx)
                 await ctx.send(
                     f"Uso / Usage: `{ctx.clean_prefix}goodnews en` / `{ctx.clean_prefix}goodnews es`",

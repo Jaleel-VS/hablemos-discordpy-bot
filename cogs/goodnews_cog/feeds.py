@@ -44,18 +44,35 @@ class Feed:
         return urlparse(self.url).hostname or ""
 
 
-FEEDS: dict[str, Feed] = {
-    "en": Feed(
-        url="https://www.positive.news/feed/",
+FEEDS: tuple[Feed, ...] = (
+    Feed(
+        url="https://www.goodnewsnetwork.org/feed/",
         language="en",
-        source_name="Positive News",
+        source_name="Good News Network",
     ),
-    "es": Feed(
+    Feed(
+        url="https://www.goodgoodgood.co/articles/rss.xml",
+        language="en",
+        source_name="Good Good Good",
+    ),
+    Feed(
+        url="https://reasonstobecheerful.world/feed/",
+        language="en",
+        source_name="Reasons to be Cheerful",
+    ),
+    Feed(
+        url="https://www.optimistdaily.com/feed/",
+        language="en",
+        source_name="The Optimist Daily",
+    ),
+    Feed(
         url="https://noticiaspositivas.es/feed/",
         language="es",
         source_name="Noticias Positivas",
     ),
-}
+)
+
+LANGUAGES: frozenset[str] = frozenset(feed.language for feed in FEEDS)
 
 
 def _is_wp_footer(text: str) -> bool:

@@ -181,3 +181,18 @@ async def test_newer_article_appears_after_exhaustion(news_db: Database) -> None
     # Still exhausted after drawing the new one.
     with pytest.raises(LookupError):
         await news_db.next_good_news(100, "en")
+
+
+async def test_draws_spread_across_sources(news_db: Database) -> None:
+    """A source that publishes less still gets drawn, not buried by a busier one."""
+    busy = [_article(f"busy-{i}", offset=timedelta(hours=i + 1), source="Busy") for i in range(5)]
+    quiet = _article("quiet", offset=timedelta(days=3), source="Quiet")
+    await _seed(news_db, [*busy, quiet])
+
+    # Newest-first would never show "Quiet" first; per-source random picks it
+    # about half the time.  Across 40 channels, missing it is ~1e-12.
+    firsts = [await news_db.next_good_news(channel, "en") for channel in range(1, 41)]
+    assert {article.source_name for article in firsts} == {"Busy", "Quiet"}
+    for article in firsts:
+        if article.source_name == "Busy":
+            assert article.url == busy[0].url, "must be the source's newest unseen story"
