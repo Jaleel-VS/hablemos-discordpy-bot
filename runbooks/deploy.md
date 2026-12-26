@@ -1,7 +1,7 @@
 # Deploy, re-run or roll back
 
 **When:** shipping a change, re-running a failed deploy, or rolling back.
-**Last verified:** 2026-11-14
+**Last verified:** 2026-12-26
 
 Pipeline, secrets and manual laptop deploys: `deploy/README.md`.
 
@@ -41,6 +41,10 @@ Pipeline, secrets and manual laptop deploys: `deploy/README.md`.
 
 ## Gotchas
 
+- With OrbStack, `aws lightsail push-container-image` fails with `Cannot connect to the
+  Docker daemon at unix:///var/run/docker.sock`: the `lightsailctl` plugin ignores the
+  Docker context. Run `orbctl start`, then
+  `export DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock` before step 7.
 - Every job failing within seconds, with no logs and the annotation "account is locked due
   to a billing issue", is a GitHub account lock, not the workflow. Re-runs fail the same way.
   The repo is public, so Actions usage costs nothing; check the payment method and billing
