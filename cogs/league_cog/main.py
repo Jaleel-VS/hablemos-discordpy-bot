@@ -20,6 +20,7 @@ from base_cog import BaseCog
 from cogs.league_cog.card_text import CardText, card_text_for
 from cogs.league_cog.config import (
     DISPLAY,
+    LEVEL_UP_CARDS_ENABLED,
     RATE_LIMITS,
     ROUNDS,
     SCORING,
@@ -664,6 +665,12 @@ class LeagueCog(BaseCog):
     @handle_interaction_errors
     async def league_levelups(self, interaction: Interaction, setting: str):
         """Opt in or out of level-up cards. Levels keep counting either way."""
+        if not LEVEL_UP_CARDS_ENABLED:
+            await interaction.response.send_message(
+                embed=green_embed("Level-up cards are off for everyone. Check your level with `/league profile`."),
+                ephemeral=True,
+            )
+            return
         enabled = setting == "on"
         await self.bot.db.set_level_cards(interaction.user.id, enabled)
         text = (
@@ -738,7 +745,7 @@ class LeagueCog(BaseCog):
 
             self.update_message_cooldown(message.author.id, message.channel.id)
 
-            if gain.leveled_up and gain.cards_enabled:
+            if LEVEL_UP_CARDS_ENABLED and gain.leveled_up and gain.cards_enabled:
                 await self._announce_level_up(message, gain)
 
         except Exception as e:

@@ -83,9 +83,9 @@ Opt-in competitive system that tracks language practice activity across weekly r
 | `/league leave` | Opt out (preserves history) |
 | `/league view [board] [limit]` | View rankings (spanish, english, or combined) |
 | `/league profile [@user]` | Level, this round's standing and league history as one card |
-| `/league levelups on\|off` | Turn your level-up cards on or off |
+| `/league levelups on\|off` | Set your card preference when automatic level-up cards are enabled (off for everyone by default) |
 
-**Scoring:** `Total = Message Points + (Active Days x 5)`. Anti-spam measures include language detection, 30-second per-channel cooldowns, 10-character minimum, and a 200-message daily cap. Points also build a lifetime level; crossing one gets a level-up card.
+**Scoring:** `Total = Message Points + (Active Days x 5)`. Anti-spam measures include language detection, 30-second per-channel cooldowns, 10-character minimum, and a 200-message daily cap. Points also build a lifetime level, visible with `/league profile`.
 
 **Requirements:** Must have exactly one Learning role (Spanish or English). Cannot be native in the language you're learning.
 

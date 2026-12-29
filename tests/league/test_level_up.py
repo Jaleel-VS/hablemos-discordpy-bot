@@ -124,7 +124,8 @@ async def _send(db: FakeDB) -> Message:
     return message
 
 
-async def test_crossing_a_threshold_posts_a_card_in_the_channel(rendered: list[tuple]) -> None:
+async def test_crossing_a_threshold_posts_a_card_in_the_channel(rendered: list[tuple], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("cogs.league_cog.main.LEVEL_UP_CARDS_ENABLED", True)
     message = await _send(FakeDB(xp=xp_for_level(2) - 1))
 
     assert rendered == [(1, 2, "https://cdn.example/avatar.png", "LEVEL UP")]
@@ -134,7 +135,18 @@ async def test_crossing_a_threshold_posts_a_card_in_the_channel(rendered: list[t
     assert post["allowed_mentions"].users is False
 
 
-async def test_no_card_without_a_level_up_or_with_cards_off(rendered: list[tuple]) -> None:
+async def test_global_disable_keeps_xp_without_posting(rendered: list[tuple], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("cogs.league_cog.main.LEVEL_UP_CARDS_ENABLED", False)
+    db = FakeDB(xp=xp_for_level(2) - 1)
+    message = await _send(db)
+
+    assert db.xp == xp_for_level(2)
+    assert rendered == []
+    assert message.channel.sent == []
+
+
+async def test_no_card_without_a_level_up_or_with_cards_off(rendered: list[tuple], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("cogs.league_cog.main.LEVEL_UP_CARDS_ENABLED", True)
     within_level = await _send(FakeDB(xp=0))
     cards_off = await _send(FakeDB(xp=xp_for_level(2) - 1, cards_enabled=False))
 

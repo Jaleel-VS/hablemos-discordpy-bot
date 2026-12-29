@@ -37,7 +37,7 @@ Database queries live in `db/leaderboard.py` (`LeaderboardMixin`); tables are cr
   (streak, podiums, champion weeks, best round, last 7 days).
   Successful requests log `league_profile` timings in milliseconds for DB reads, avatar loading,
   card rendering (including PNG encoding, excluding avatar loading), and the Discord upload.
-- `/league levelups on|off`: level-up cards on or off; the level keeps counting either way.
+- `/league levelups on|off`: set your card preference when automatic cards are enabled. When disabled globally, the command leaves your preference unchanged.
 
 ## Scoring
 
@@ -58,9 +58,9 @@ same transaction that records it, so a level-up is detected exactly once. XP cou
 (2026-11-16) with no backfill, and survives leaving the league and round ends.
 
 Reaching level `L` takes `25 × (L − 1)^1.5` total XP (`LEVELS` in `config.py`): level 10 at
-about 700, 50 at about 8,600, 100 at about 24,600. When a message crosses a threshold, the bot
-posts a level-up card in that channel, naming the author without pinging them, unless the author
-turned cards off.
+about 700, 50 at about 8,600, 100 at about 24,600. Automatic level-up cards are off for everyone
+by default. To enable them, set `LEAGUE_LEVEL_UP_CARDS_ENABLED=1` and restart the bot. It then
+posts a card in the channel where the author leveled up unless they turned cards off.
 
 Cards use the tier's background: Dawn 1–9, Mist 10–24, Lilac 25–49, Tide 50–74, Bloom 75–99,
 Gold 100+ (`TIERS` in `levels.py`). The backgrounds come from Stable Image Core on Bedrock;

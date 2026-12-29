@@ -11,6 +11,7 @@ from typing import Final
 from config import get_int_env, get_list_env
 
 WINNER_CHANNEL_ID: Final[int] = get_int_env("LEAGUE_WINNER_CHANNEL_ID", 247135634265735168)
+LEVEL_UP_CARDS_ENABLED: Final[bool] = get_int_env("LEAGUE_LEVEL_UP_CARDS_ENABLED", 0) == 1
 
 # Role given to weekly champions (top 3 eligible per league)
 CHAMPION_ROLE_ID: Final[int] = get_int_env("LEAGUE_CHAMPION_ROLE_ID", 1062819085789970564)
